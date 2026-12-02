@@ -2,33 +2,55 @@ import { apiRequest } from "@/shared/api/client";
 
 export type AdminPaymentRow = {
   id: number;
-  reference: string | null;
   student: string;
   course: string;
-  kind: string;
-  status: string;
+  status: "paid" | "expire" | "false";
+  days_left: number | null;
   amount: string;
-  currency: string;
-  paid_at: string | null;
-  created_at: string | null;
+  full_price: string;
+  discount_percent: number | null;
+  promo_code: string | null;
+  occurred_at: string | null;
 };
 
 export type AdminPaymentsReport = {
   summary: {
     paid_count: number;
-    paid_amount: string;
-    pending_count: number;
+    expire_count: number;
+    false_count: number;
   };
   payments: AdminPaymentRow[];
 };
 
-export type AdminLearningReport = {
-  course_completion_rate: number;
-  completed_enrollments: number;
+export type AdminCourseReportRow = {
+  id: number;
+  title: string;
   enrollments: number;
-  average_quiz_score: number | null;
+  completed: number;
+  completion_rate: number;
+  lessons_completed: number;
   quiz_attempts: number;
+  average_quiz_score: number | null;
+  quiz_pass_rate: number | null;
+  certificates: number;
+};
+
+export type AdminLearningReport = {
+  students: number;
+  published_courses: number;
+  enrollments: number;
+  completed_enrollments: number;
+  in_progress: number;
+  course_completion_rate: number;
+  lessons_completed: number;
+  quiz_attempts: number;
+  quiz_passed: number;
+  quiz_pass_rate: number | null;
+  average_quiz_score: number | null;
+  certificates: number;
   active_learners_7d: number;
+  active_learners_30d: number;
+  courses: AdminCourseReportRow[];
 };
 
 export async function fetchAdminPayments(token: string) {
