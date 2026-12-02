@@ -20,6 +20,7 @@ export function RegisterForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -45,6 +46,7 @@ export function RegisterForm() {
         firstName,
         lastName,
         username,
+        email,
         password,
         confirmPassword,
       });
@@ -106,6 +108,18 @@ export function RegisterForm() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="e.g. vanna.student"
+            required
+          />
+        </label>
+        <label className="block space-y-2 text-sm text-[var(--ink)]">
+          <span className="font-semibold">{t("auth.email")}</span>
+          <input
+            className="input border-transparent bg-[#f3f6fb] font-normal"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@gmail.com"
             required
           />
         </label>

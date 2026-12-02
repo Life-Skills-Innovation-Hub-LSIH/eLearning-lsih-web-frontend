@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RequireAuth, useAuth } from "@/features/auth";
-import { StudentNav } from "@/features/learning";
 import { ProgressBar } from "@/shared/components/ui/ProgressBar";
+import { useLocale } from "@/shared/i18n/locale-context";
 import {
   downloadCourseCertificatePdf,
   fetchCertificateStatus,
@@ -20,6 +20,7 @@ export default function MyCoursesPage() {
 
 function Content() {
   const { token, enrollmentRecords, ready, refreshEnrollments } = useAuth();
+  const { t } = useLocale();
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState("");
 
@@ -55,12 +56,8 @@ function Content() {
 
   return (
     <main className="container-page py-10 sm:py-12">
-      <StudentNav />
-
-      <h1 className="font-display text-3xl text-[var(--ink)] sm:text-4xl">My Courses</h1>
-      <p className="mt-2 text-[var(--muted)]">
-        Courses you have enrolled in, with your progress in each one.
-      </p>
+      <h1 className="font-display text-3xl text-[var(--ink)] sm:text-4xl">{t("mine.title")}</h1>
+      <p className="mt-2 max-w-xl text-[var(--muted)]">{t("mine.subtitle")}</p>
 
       {downloadError ? (
         <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -68,9 +65,9 @@ function Content() {
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {!ready ? (
-          <div className="surface p-6 text-[var(--muted)] md:col-span-2">Loading…</div>
+          <div className="text-[var(--muted)] sm:col-span-2 xl:col-span-3">{t("mine.loading")}</div>
         ) : (
           <>
             {enrollmentRecords.map((item) => {
@@ -79,44 +76,57 @@ function Content() {
               const percent = item.progress?.percent ?? 0;
               const canDownload =
                 item.certificate_eligible === true || item.status === "completed";
+              const lessonLine = t("mine.lessons")
+                .replace("{done}", String(item.progress?.completed_lessons ?? 0))
+                .replace("{total}", String(item.progress?.total_lessons ?? 0));
+              const quizLine =
+                (item.progress?.total_quizzes ?? 0) > 0
+                  ? t("mine.quizzes")
+                      .replace("{done}", String(item.progress?.passed_quizzes ?? 0))
+                      .replace("{total}", String(item.progress?.total_quizzes ?? 0))
+                  : "";
 
               return (
-                <div key={String(item.id)} className="surface flex flex-col p-5">
-                  {item.course?.cover_image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.course.cover_image}
-                      alt=""
-                      className="mb-4 h-36 w-full rounded-xl object-cover"
-                    />
-                  ) : (
-                    <div className="mb-4 flex h-36 items-end rounded-xl bg-[var(--brand)] p-4 text-sm font-medium text-white/90">
-                      Course
-                    </div>
-                  )}
-                  <Link
-                    href={`/learn/${item.course?.slug ?? item.course_id}`}
-                    className="block"
-                  >
-                    <h2 className="font-display text-2xl">{title}</h2>
-                    <p className="mt-1 text-sm text-[var(--muted)] capitalize">{item.status}</p>
-                    <div className="mt-4">
-                      <ProgressBar value={percent} label="Progress" />
+                <article
+                  key={String(item.id)}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-[0_4px_16px_rgba(15,23,42,0.06)]"
+                >
+                  <Link href={`/learn/${item.course?.slug ?? item.course_id}`} className="block">
+                    {item.course?.cover_image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.course.cover_image}
+                        alt=""
+                        className="h-40 w-full object-cover"
+                      />
+                    ) : (
+                      <div className="h-40 bg-gradient-to-br from-[#054da1] to-[#0a6bc7]" />
+                    )}
+                    <div className="px-4 pb-1 pt-4">
+                      <h2 className="line-clamp-2 font-display text-xl leading-snug text-[var(--ink)]">
+                        {title}
+                      </h2>
+                      <div className="mt-4">
+                        <ProgressBar value={percent} label={t("learn.progress")} />
+                      </div>
                       <p className="mt-2 text-xs text-[var(--muted)]">
-                        {item.progress?.completed_lessons ?? 0} of {item.progress?.total_lessons ?? 0}{" "}
-                        lessons
-                        {(item.progress?.total_quizzes ?? 0) > 0
-                          ? ` · ${item.progress?.passed_quizzes ?? 0} of ${item.progress?.total_quizzes} quizzes`
-                          : ""}
+                        {lessonLine}
+                        {quizLine ? ` · ${quizLine}` : ""}
                       </p>
                     </div>
                   </Link>
 
-                  <div className="mt-auto pt-4">
+                  <div className="mt-auto flex flex-wrap items-center gap-3 px-4 pb-4 pt-3">
+                    <Link
+                      href={`/learn/${item.course?.slug ?? item.course_id}`}
+                      className="btn btn-primary px-4 py-2 text-sm"
+                    >
+                      {t("mine.continue")}
+                    </Link>
                     {canDownload ? (
                       <button
                         type="button"
-                        className="inline-flex items-center justify-center rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+                        className="text-sm font-semibold text-[var(--brand)] disabled:opacity-60"
                         disabled={downloadingId === String(courseId)}
                         onClick={() =>
                           void onDownloadCertificate(
@@ -127,23 +137,21 @@ function Content() {
                         }
                       >
                         {downloadingId === String(courseId)
-                          ? "Preparing PDF…"
-                          : "Download certificate (PDF)"}
+                          ? t("mine.certPreparing")
+                          : t("mine.certDownload")}
                       </button>
                     ) : (
-                      <p className="text-xs text-[var(--muted)]">
-                        Certificate unlocks after you finish all lessons and pass every quiz.
-                      </p>
+                      <p className="text-xs text-[var(--muted)]">{t("mine.certLocked")}</p>
                     )}
                   </div>
-                </div>
+                </article>
               );
             })}
             {enrollmentRecords.length === 0 ? (
-              <div className="surface space-y-3 p-8 text-center md:col-span-2">
-                <p className="font-display text-xl text-[var(--ink)]">No courses yet</p>
+              <div className="space-y-3 rounded-2xl border border-[var(--line)] px-8 py-10 text-center sm:col-span-2 xl:col-span-3">
+                <p className="font-display text-xl text-[var(--ink)]">{t("mine.empty")}</p>
                 <Link href="/courses" className="btn btn-primary">
-                  Browse catalog
+                  {t("mine.browse")}
                 </Link>
               </div>
             ) : null}

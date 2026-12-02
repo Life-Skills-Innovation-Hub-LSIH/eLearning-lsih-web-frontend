@@ -1,5 +1,6 @@
 "use client";
 
+import { PdfLessonView } from "@/shared/components/ui/PdfLessonView";
 import {
   isDirectVideoFile,
   resolveMediaUrl,
@@ -82,18 +83,7 @@ export function LessonMediaPlayer({ contentType, mediaUrl, title, className }: P
       );
     }
 
-    return (
-      <div className="space-y-3">
-        <iframe
-          title={title}
-          src={url}
-          className="h-[70vh] w-full rounded-2xl border border-[var(--line)] bg-white shadow-sm"
-        />
-        <a href={url} target="_blank" rel="noreferrer" className="btn btn-secondary">
-          Open PDF in new tab
-        </a>
-      </div>
-    );
+    return <PdfLessonView url={url} title={title} />;
   }
 
   return null;

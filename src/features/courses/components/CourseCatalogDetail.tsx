@@ -13,7 +13,6 @@ import {
   ClipboardList,
   Clock,
   FileText,
-  GraduationCap,
   Home,
   Lock,
   SquarePlay,
@@ -25,7 +24,7 @@ import { resolveMediaUrl } from "@/shared/lib/media";
 import { useLocale } from "@/shared/i18n/locale-context";
 import type { CatalogCourse, CatalogModule } from "@/features/learning/api/enrollment-api";
 
-type Tab = "about" | "outcomes" | "courses" | "testimonials" | "reviews";
+type Tab = "about" | "courses" | "reviews";
 
 const PARTNERS = [
   { src: "/assets/partners/logoMOEYS.png", alt: "Ministry of Education" },
@@ -33,33 +32,6 @@ const PARTNERS = [
   { src: "/assets/partners/logoUME.png", alt: "University of Management and Economics" },
   { src: "/assets/partners/logoTechMentor.png", alt: "Tech Mentor" },
   { src: "/assets/partners/logoLSIH.png", alt: "Life Skills Innovation Hub" },
-];
-
-const TESTIMONIALS = [
-  {
-    name: "Sokha M.",
-    avatar: "https://i.pravatar.cc/120?img=32",
-    quote:
-      "ម៉ូឌុល និងសំណួរសាកល្បងច្បាស់លាស់របស់ LSIH ជួយខ្ញុំរៀនជំនាញពិតប្រាកដ ខណៈតុល្យការងារ និងគ្រួសារ។",
-  },
-  {
-    name: "Rithy C.",
-    avatar: "https://i.pravatar.cc/120?img=11",
-    quote:
-      "ផ្លូវរៀនមានរចនាសម្ព័ន្ធជួយស្តារទំនុកចិត្តខ្ញុំឡើងវិញ។ មិនមែនតែរៀនទេ — គឺជឿថាខ្ញុំអាចបញ្ចប់ និងទទួលវិញ្ញាបនបត្រ។",
-  },
-  {
-    name: "Dara L.",
-    avatar: "https://i.pravatar.cc/120?img=5",
-    quote:
-      "ឥឡូវខ្ញុំត្រៀមខ្លួនកាន់តែច្រើនសម្រាប់តួនាទីជំនួយ IT ហើយបានអនុវត្តអ្វីដែលបានរៀនជាមួយក្រុមហើយ។",
-  },
-  {
-    name: "Mey S.",
-    avatar: "https://i.pravatar.cc/120?img=47",
-    quote:
-      "ការរៀនជាមួយ LSIH ពង្រីកជំនាញខ្ញុំតាមមេរៀនជាក់ស្តែង សំណួរសាកល្បង និងវិញ្ញាបនបត្រដែលអាចចែករំលែកជាមួយនិយោជក។",
-  },
 ];
 
 function formatDuration(
@@ -87,37 +59,26 @@ function moduleIncludes(module: CatalogModule) {
   };
 }
 
-function learningPoints(course: CatalogCourse, modules: CatalogModule[], locale: "km" | "en") {
-  const fromText = [course.description, course.short_description]
+function learningPoints(course: CatalogCourse, locale: "km" | "en") {
+  const fromText = [course.short_description, course.description]
     .filter(Boolean)
     .join("\n")
     .split(/\n+|(?<=\.)\s+/)
     .map((line) => line.replace(/^[-•*]\s*/, "").trim())
     .filter((line) => line.length > 24 && line.length < 220);
 
-  const unique = Array.from(new Set(fromText));
-  if (unique.length >= 4) return unique.slice(0, 8);
-
-  const fromModules = modules
-    .map((module) => module.description?.trim() || module.title)
-    .filter(Boolean) as string[];
-
   const extras =
     locale === "km"
       ? [
-          "រៀនតាមម៉ូឌុល មេរៀន និងសំណួរសាកល្បងដែលមានរចនាសម្ព័ន្ធ។",
-          "អនុវត្តជំនាញជាក់ស្តែងដែលអាចប្រើក្នុងការសិក្សា និងការងារ។",
+          "រៀនតាមម៉ូឌុល មេរៀន និងសំណួរសាកល្បង។",
           "ទទួលវិញ្ញាបនបត្រអេឡិចត្រូនិកពេលបញ្ចប់វគ្គ។",
-          "រៀនតាមល្បឿនផ្ទាល់ខ្លួន នៅពេលណាក៏បាន។",
         ]
       : [
-          "Follow a structured path of modules, lessons, and quizzes.",
-          "Practice job-ready skills you can apply at school and work.",
-          "Earn a shareable certificate when you complete the course.",
-          "Learn at your own pace, on your own schedule.",
+          "Follow the modules, lessons, and quizzes in order.",
+          "Earn a certificate when you finish the course.",
         ];
 
-  return Array.from(new Set([...unique, ...fromModules, ...extras])).slice(0, 8);
+  return Array.from(new Set([...fromText, ...extras])).slice(0, 6);
 }
 
 function toolPills(modules: CatalogModule[], locale: "km" | "en") {
@@ -140,7 +101,7 @@ function levelCopy(level: string | null | undefined, locale: "km" | "en") {
   return locale === "km" ? "គ្រប់កម្រិត" : "All levels";
 }
 
-const SECTION_IDS: Tab[] = ["about", "outcomes", "courses", "testimonials", "reviews"];
+const SECTION_IDS: Tab[] = ["about", "courses", "reviews"];
 
 export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
   const { t, locale } = useLocale();
@@ -150,7 +111,6 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
     return new Set(first ? [String(first.id)] : []);
   });
   const [contentOpen, setContentOpen] = useState<Set<string>>(() => new Set());
-  const [introOpen, setIntroOpen] = useState(false);
   const [compactNav, setCompactNav] = useState(false);
   const [pendingSection, setPendingSection] = useState<Tab | null>(null);
 
@@ -164,29 +124,13 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
       ? course.duration_minutes
       : modules.reduce((sum, module) => sum + moduleMinutes(module), 0);
   const durationLabel = formatDuration(totalMinutes, t);
-  const outcomes = useMemo(() => learningPoints(course, modules, locale), [course, modules, locale]);
-  const descriptionText = (course.description || course.short_description || "").trim();
-  const benefitPoints = outcomes.filter((item) => !descriptionText.includes(item));
+  const outcomes = useMemo(() => learningPoints(course, locale), [course, locale]);
   const tools = useMemo(() => toolPills(modules, locale), [modules, locale]);
   const tabs: Array<{ id: Tab; label: string }> = [
     { id: "about", label: t("course.tabAbout") },
-    { id: "outcomes", label: t("course.tabOutcomes") },
     { id: "courses", label: t("course.tabCourses") },
-    { id: "testimonials", label: t("course.tabTestimonials") },
     { id: "reviews", label: t("course.tabReviews") },
   ];
-  const careerPoints =
-    locale === "km"
-      ? [
-          "ទទួលការបណ្តុះបណ្តាលជាក់ស្តែងពី LSIH",
-          "បង្ហាញជំនាញតាមម៉ូឌុល មេរៀន និងសំណួរសាកល្បង",
-          "ទទួលវិញ្ញាបនបត្រដែលអាចចែករំលែកបាន",
-        ]
-      : [
-          "Receive practical training from LSIH",
-          "Demonstrate your skills through modules, lessons, and quizzes",
-          "Earn a shareable certificate when you finish",
-        ];
 
   useEffect(() => {
     const hero = document.getElementById("course-hero");
@@ -419,7 +363,7 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
         </div>
       </div>
 
-      <div className="container-page space-y-16 py-10 sm:space-y-20 sm:py-14">
+      <div className="container-page space-y-14 py-10 sm:py-12">
         <section id="course-about" className="scroll-mt-[12rem]">
           <AboutPanel
             outcomes={outcomes}
@@ -432,65 +376,19 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
           />
         </section>
 
-        <section id="course-outcomes" className="scroll-mt-[12rem]">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_minmax(280px,420px)]">
-            <div>
-              <h2 className="mb-5 text-2xl font-semibold text-[var(--ink)]">{t("course.partnersTitle")}</h2>
-              <ul className="space-y-3">
-                {careerPoints.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-[var(--ink)]">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {cover ? (
-              <div className="relative overflow-hidden rounded-2xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={cover} alt="" className="aspect-[16/10] w-full object-cover" />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-white/40" />
-              </div>
-            ) : null}
-          </div>
-        </section>
-
         <section id="course-courses" className="scroll-mt-[12rem]">
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div>
               <h2 className="text-[1.35rem] font-semibold text-[#1b1f24]">
                 {t("course.thereAreModules").replace("{n}", String(modules.length))}
               </h2>
-              <div className="mt-4 max-w-3xl space-y-3 text-[0.95rem] leading-7 text-[#3c4043]">
-                {descriptionText ? (
-                  <p className={introOpen ? "" : "line-clamp-3"}>
-                    <span className="font-semibold text-[#1b1f24]">{t("course.descriptionLabel")} </span>
-                    {descriptionText}
-                  </p>
-                ) : null}
-                {benefitPoints.length > 0 ? (
-                  <p className={introOpen ? "" : "line-clamp-2"}>
-                    <span className="font-semibold text-[#1b1f24]">{t("course.benefitsLabel")} </span>
-                    {introOpen ? benefitPoints.join(" ") : benefitPoints[0]}
-                  </p>
-                ) : null}
-              </div>
-              {descriptionText.length > 160 || benefitPoints.length > 1 ? (
-                <button
-                  type="button"
-                  className="mt-2 text-sm font-semibold text-[var(--brand)]"
-                  onClick={() => setIntroOpen((open) => !open)}
-                >
-                  {introOpen ? t("course.showLess") : t("course.showMore")}
-                </button>
-              ) : null}
 
               {modules.length === 0 ? (
                 <p className="mt-8 rounded-xl border border-[var(--line)] p-6 text-[var(--muted)]">
                   {t("course.noModules")}
                 </p>
               ) : (
-                <div className="mt-8 space-y-1">
+                <div className="mt-8 border-y border-[#e0e0e0]">
                   {modules.map((module, index) => {
                     const key = String(module.id);
                     const open = openModules.has(key);
@@ -528,11 +426,11 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
                     return (
                       <article
                         key={key}
-                        className={open ? "rounded-lg border border-[#e6e8ec] bg-white px-5 py-5 sm:px-6" : "px-5 py-4"}
+                        className="group border-b border-[#e0e0e0] bg-white last:border-b-0"
                       >
                         <button
                           type="button"
-                          className="flex w-full items-start justify-between gap-4 text-left"
+                          className="flex w-full items-start justify-between gap-6 px-3 py-4 text-left sm:px-4"
                           aria-expanded={open}
                           onClick={() =>
                             setOpenModules((current) => {
@@ -543,18 +441,32 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
                             })
                           }
                         >
-                          <span className="text-[1.05rem] font-semibold text-[#1b1f24]">{module.title}</span>
-                          <span className="inline-flex shrink-0 items-center gap-1 pt-0.5 text-sm font-semibold text-[var(--brand)]">
-                            {open ? <span>{t("course.courseDetails")}</span> : null}
-                            <ChevronDown className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`} />
+                          <span className="min-w-0">
+                            <span className="block text-[1.05rem] font-semibold text-[#1b1f24]">
+                              {module.title}
+                            </span>
+                            <span className="mt-1 block text-sm text-[#5f6368]">
+                              {t("course.moduleLabel").replace("{n}", String(index + 1))}
+                              {duration ? ` · ${t("course.toComplete").replace("{n}", duration)}` : ""}
+                            </span>
+                          </span>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1.5 pt-1 text-sm font-semibold ${
+                              open
+                                ? "text-[var(--brand)]"
+                                : "text-[#5f6368] group-hover:text-[var(--brand)]"
+                            }`}
+                          >
+                            <span className={open ? "inline" : "hidden group-hover:inline"}>
+                              {t("course.courseDetails")}
+                            </span>
+                            <ChevronDown
+                              className={`h-5 w-5 transition ${open ? "rotate-180" : "group-hover:rotate-180"}`}
+                            />
                           </span>
                         </button>
-                        <p className="mt-1 text-sm text-[#5f6368]">
-                          {t("course.moduleLabel").replace("{n}", String(index + 1))}
-                          {duration ? ` · ${t("course.toComplete").replace("{n}", duration)}` : ""}
-                        </p>
                         {open ? (
-                          <div className="mt-4 max-w-3xl">
+                          <div className="max-w-3xl px-3 pb-5 sm:px-4">
                             {module.description ? (
                               <p className="text-sm leading-relaxed text-[#3c4043]">{module.description}</p>
                             ) : null}
@@ -597,27 +509,6 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
                   })}
                 </div>
               )}
-
-              <div className="mt-8 space-y-6">
-                <div className="flex gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#eef4fb] text-[var(--brand)]">
-                    <Award className="h-6 w-6" />
-                  </span>
-                  <div>
-                    <h3 className="font-semibold text-[var(--ink)]">{t("course.earnCert")}</h3>
-                    <p className="mt-1 text-sm text-[var(--muted)]">{t("course.earnCertHint")}</p>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#eef4fb] text-[var(--brand)]">
-                    <GraduationCap className="h-6 w-6" />
-                  </span>
-                  <div>
-                    <h3 className="font-semibold text-[var(--ink)]">{t("course.shareableCert")}</h3>
-                    <p className="mt-1 text-sm text-[var(--muted)]">{t("course.shareableCertHint")}</p>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <aside className="h-fit rounded-xl border border-[#e6e8ec] p-5 lg:sticky lg:top-44">
@@ -669,22 +560,6 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
                 </div>
               </div>
             </aside>
-          </div>
-        </section>
-
-        <section id="course-testimonials" className="scroll-mt-[12rem]">
-          <h2 className="font-display text-2xl font-semibold text-[var(--ink)]">{t("course.whyChoose")}</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TESTIMONIALS.map((item) => (
-              <article key={item.name} className="rounded-xl border border-[var(--line)] bg-white p-5">
-                <div className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
-                  <p className="font-semibold text-[var(--ink)]">{item.name}</p>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">“{item.quote}”</p>
-              </article>
-            ))}
           </div>
         </section>
 

@@ -202,7 +202,11 @@ export function LecturersManagement() {
               </TableRow>
             ) : (
               pagedLecturers.map((lecturer) => (
-                <TableRow key={lecturer.id}>
+                <TableRow
+                  key={lecturer.id}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/admin/lecturers/${lecturer.id}`)}
+                >
                   <TableCell className="px-4 py-2.5">
                     <div className="flex items-center gap-3">
                       <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary">
@@ -266,9 +270,16 @@ export function LecturersManagement() {
                   <TableCell className="px-4 py-2.5 text-muted-foreground">
                     {formatDate(lecturer.createdAt)}
                   </TableCell>
-                  <TableCell className="px-4 py-2.5 text-right">
+                  <TableCell
+                    className="px-4 py-2.5 text-right"
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     <ActionMenu
                       items={[
+                        {
+                          label: "View details",
+                          onClick: () => router.push(`/admin/lecturers/${lecturer.id}`),
+                        },
                         {
                           label: "Edit lecturer",
                           onClick: () => router.push(`/admin/lecturers/${lecturer.id}/edit`),

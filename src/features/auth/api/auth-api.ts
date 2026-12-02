@@ -65,6 +65,7 @@ export async function registerWithApi(input: {
   firstName: string;
   lastName: string;
   username: string;
+  email: string;
   password: string;
   confirmPassword: string;
 }): Promise<AuthSessionResponse> {
@@ -74,6 +75,31 @@ export async function registerWithApi(input: {
       first_name: input.firstName,
       last_name: input.lastName,
       username: input.username,
+      email: input.email,
+      password: input.password,
+      password_confirmation: input.confirmPassword,
+    },
+  });
+}
+
+export async function requestPasswordReset(email: string): Promise<{ message: string }> {
+  return apiRequest("/auth/forgot-password", {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export async function resetPasswordWithApi(input: {
+  email: string;
+  token: string;
+  password: string;
+  confirmPassword: string;
+}): Promise<{ message: string }> {
+  return apiRequest("/auth/reset-password", {
+    method: "POST",
+    body: {
+      email: input.email,
+      token: input.token,
       password: input.password,
       password_confirmation: input.confirmPassword,
     },

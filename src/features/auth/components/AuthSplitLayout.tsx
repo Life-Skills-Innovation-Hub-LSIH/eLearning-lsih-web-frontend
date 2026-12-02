@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LocaleSwitch } from "@/shared/i18n/LocaleSwitch";
 
 type AuthSplitLayoutProps = {
   children: React.ReactNode;
@@ -69,7 +70,10 @@ export function AuthSplitLayout({
         </div>
       </section>
 
-      <section className="flex items-center justify-center px-5 py-10 sm:px-8">
+      <section className="relative flex items-center justify-center px-5 py-10 sm:px-8">
+        <div className="absolute top-5 right-5 z-10 sm:top-8 sm:right-8">
+          <LocaleSwitch />
+        </div>
         <div className="w-full max-w-[420px]">
           <div className="mb-8 flex justify-center lg:hidden">
             <Link href="/">

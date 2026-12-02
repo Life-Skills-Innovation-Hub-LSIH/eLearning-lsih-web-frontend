@@ -26,8 +26,8 @@ export function StudentNav() {
             href={item.href}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               active
-                ? "bg-[var(--brand)] text-white shadow-sm"
-                : "bg-white text-[var(--ink)]/75 ring-1 ring-[var(--line)] hover:text-[var(--brand)]"
+                ? "bg-white text-[var(--brand)] shadow-sm ring-1 ring-[var(--brand)]/25"
+                : "text-[var(--ink)]/65 hover:bg-white hover:text-[var(--brand)]"
             }`}
           >
             {item.label}

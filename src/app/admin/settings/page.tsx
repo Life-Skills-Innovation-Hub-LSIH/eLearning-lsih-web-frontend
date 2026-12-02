@@ -51,7 +51,7 @@ export default function AdminSettingsPage() {
           {[
             ["Site name", "Life Skills Innovation Hub"],
             ["Currency", "USD"],
-            ["Student payment duration", "1 year (fixed)"],
+            ["Student payment duration", "1 month per paid course"],
           ].map(([label, value]) => (
             <div
               key={label}

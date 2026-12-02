@@ -6,8 +6,10 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronRight,
+  BarChart3,
   BookMarked,
   BookOpen,
+  CreditCard,
   GraduationCap,
   Ticket,
   LayoutDashboard,
@@ -55,6 +57,8 @@ const mainNavItems: NavItem[] = [
   { href: "/admin/lecturers", label: "Lecturers", icon: UserRound, adminOnly: true },
   { href: "/admin/courses", label: "Courses", icon: BookOpen, adminOnly: true },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket, adminOnly: true },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard, adminOnly: true },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3, adminOnly: true },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -69,16 +73,22 @@ function isActive(pathname: string, href: string) {
 function breadcrumbLabel(pathname: string) {
   if (pathname === "/admin") return "Dashboard";
   if (pathname.startsWith("/admin/users/create")) return "Add user";
+  if (/^\/admin\/users\/[^/]+$/.test(pathname)) return "User details";
   if (pathname.includes("/content") && pathname.startsWith("/admin/courses")) return "Course content";
   if (pathname.includes("/edit") && pathname.startsWith("/admin/courses")) return "Edit course";
   if (pathname.startsWith("/admin/courses/create")) return "Add course";
+  if (/^\/admin\/courses\/[^/]+$/.test(pathname)) return "Course details";
   if (pathname.startsWith("/admin/courses")) return "Courses";
   if (pathname.startsWith("/admin/coupons")) return "Coupons";
+  if (pathname.startsWith("/admin/payments")) return "Payments";
+  if (pathname.startsWith("/admin/reports")) return "Reports";
   if (pathname.includes("/edit") && pathname.startsWith("/admin/lecturers")) return "Edit lecturer";
   if (pathname.startsWith("/admin/lecturers/create")) return "Add lecturer";
+  if (/^\/admin\/lecturers\/[^/]+$/.test(pathname)) return "Lecturer details";
   if (pathname.startsWith("/admin/lecturers")) return "Lecturers";
   if (pathname.includes("/edit") && pathname.startsWith("/admin/subjects")) return "Edit subject";
   if (pathname.startsWith("/admin/subjects/create")) return "Add subject";
+  if (/^\/admin\/subjects\/[^/]+$/.test(pathname)) return "Subject details";
   if (pathname.startsWith("/admin/subjects")) return "Subjects";
   if (pathname.includes("/edit")) return "Users";
   if (pathname.startsWith("/admin/account")) return "Your account";

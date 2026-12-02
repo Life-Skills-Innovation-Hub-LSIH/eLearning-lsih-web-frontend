@@ -89,6 +89,11 @@ export function LoginForm() {
             required
           />
         </div>
+        <p className="text-right text-sm">
+          <Link href="/forgot-password" className="font-semibold text-[var(--brand)] hover:underline">
+            {t("auth.forgot")}
+          </Link>
+        </p>
         {error ? <p className="text-sm text-red-700">{error}</p> : null}
         <button
           type="submit"

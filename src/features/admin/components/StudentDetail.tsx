@@ -34,6 +34,9 @@ import type { PaymentDuration, UserPaymentStatus } from "@/shared/types";
 
 type Props = {
   studentId: string;
+  backHref?: string;
+  backLabel?: string;
+  editLabel?: string;
 };
 
 function displayName(student: AdminStudentDetail["student"]) {
@@ -78,7 +81,12 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-export function StudentDetail({ studentId }: Props) {
+export function StudentDetail({
+  studentId,
+  backHref = "/admin/students",
+  backLabel = "Back to students",
+  editLabel = "Edit student",
+}: Props) {
   const { token } = useAuth();
   const [data, setData] = useState<AdminStudentDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -106,7 +114,7 @@ export function StudentDetail({ studentId }: Props) {
 
   if (loading) {
     return (
-      <AdminPageLayout backHref="/admin/students" backLabel="Back to students">
+      <AdminPageLayout backHref={backHref} backLabel={backLabel}>
         <PageLoader label="Loading student…" />
       </AdminPageLayout>
     );
@@ -114,12 +122,12 @@ export function StudentDetail({ studentId }: Props) {
 
   if (error || !data) {
     return (
-      <AdminPageLayout backHref="/admin/students" backLabel="Back to students">
+      <AdminPageLayout backHref={backHref} backLabel={backLabel}>
         <Card className="py-0">
           <CardContent className="px-6 py-12 text-center">
             <p className="text-sm font-medium text-destructive">{error || "Student not found."}</p>
-            <Button className="mt-4" variant="outline" render={<Link href="/admin/students" />}>
-              Return to students
+            <Button className="mt-4" variant="outline" render={<Link href={backHref} />}>
+              {backLabel}
             </Button>
           </CardContent>
         </Card>
@@ -138,12 +146,12 @@ export function StudentDetail({ studentId }: Props) {
 
   return (
     <AdminPageLayout
-      backHref="/admin/students"
-      backLabel="Back to students"
+      backHref={backHref}
+      backLabel={backLabel}
       actions={
         <Button variant="outline" render={<Link href={`/admin/users/${student.id}/edit`} />}>
           <Pencil />
-          Edit student
+          {editLabel}
         </Button>
       }
     >

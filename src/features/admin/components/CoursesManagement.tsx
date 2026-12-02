@@ -227,7 +227,11 @@ export function CoursesManagement() {
               </TableRow>
             ) : (
               pagedCourses.map((course) => (
-                <TableRow key={course.id}>
+                <TableRow
+                  key={course.id}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/admin/courses/${course.id}`)}
+                >
                   <TableCell className="px-4 py-4">
                     <div className="flex items-start gap-3">
                       <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary">
@@ -302,7 +306,10 @@ export function CoursesManagement() {
                   <TableCell className="px-4 py-4 text-muted-foreground">
                     {formatDate(course.createdAt)}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-right">
+                  <TableCell
+                    className="px-4 py-4 text-right"
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     <div className="flex items-center justify-end gap-1">
                       <Button
                         type="button"
@@ -314,6 +321,10 @@ export function CoursesManagement() {
                       </Button>
                       <ActionMenu
                         items={[
+                          {
+                            label: "View details",
+                            onClick: () => router.push(`/admin/courses/${course.id}`),
+                          },
                           {
                             label: "Manage content",
                             onClick: () => router.push(`/admin/courses/${course.id}/content`),

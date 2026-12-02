@@ -27,6 +27,7 @@ import { ProgressBar } from "@/shared/components/ui/ProgressBar";
 import { PageLoader } from "@/shared/components/ui/PageLoader";
 import { ApiError } from "@/shared/api/client";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/shared/i18n/locale-context";
 import {
   downloadCourseCertificatePdf,
   fetchCatalogCourse,
@@ -68,6 +69,7 @@ function LearnContent() {
     markLessonComplete,
     markQuizComplete,
   } = useAuth();
+  const { t } = useLocale();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [needsEnroll, setNeedsEnroll] = useState(false);
@@ -297,20 +299,19 @@ function LearnContent() {
   }
 
   return (
-    <main className="container-page grid gap-6 py-8 lg:grid-cols-[300px_1fr] lg:items-start">
-      <aside className="surface flex h-fit max-h-[calc(100vh-7rem)] flex-col overflow-hidden lg:sticky lg:top-24">
-        <div className="shrink-0 border-b border-[var(--line)] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand)]">
-            Course player
-          </p>
-          <h1 className="mt-2 font-display text-xl leading-snug text-[var(--ink)]">{courseTitle}</h1>
+    <main className="bg-white">
+      <div className="grid lg:min-h-[calc(100vh-4.25rem)] lg:grid-cols-[300px_minmax(0,1fr)]">
+      <aside className="flex max-h-[70vh] flex-col border-b border-[var(--line)] bg-white lg:sticky lg:top-[4.25rem] lg:max-h-[calc(100vh-4.25rem)] lg:border-b-0 lg:border-r">
+        <div className="shrink-0 border-b border-[var(--line)] px-5 py-5">
+          <p className="text-xs font-semibold text-[var(--brand)]">{t("learn.outline")}</p>
+          <h1 className="mt-1 font-display text-lg leading-snug text-[var(--ink)]">{courseTitle}</h1>
           <div className="mt-4">
-            <ProgressBar value={progress?.percent ?? 0} label="Progress" />
+            <ProgressBar value={progress?.percent ?? 0} label={t("learn.progress")} />
           </div>
 
           {access === "preview" ? (
-            <p className="mt-4 rounded-xl bg-[var(--brand-soft)]/50 px-3 py-2.5 text-xs leading-relaxed text-[var(--muted)]">
-              The first 2 lessons are open. Pay ${coursePrice.toFixed(2)} for 1 month to unlock the rest of this course.
+            <p className="mt-3 text-xs leading-relaxed text-[var(--muted)]">
+              {t("learn.preview").replace("{price}", coursePrice.toFixed(2))}
             </p>
           ) : null}
           {certEligible ? (
@@ -322,22 +323,20 @@ function LearnContent() {
             >
               <Award className="h-4 w-4" aria-hidden />
               {certDownloading
-                ? "Preparing…"
+                ? t("learn.preparing")
                 : !certPaid
-                  ? `Pay $${certPrice.toFixed(2)} for certificate`
-                  : "Download certificate"}
+                  ? t("learn.payCert").replace("{price}", certPrice.toFixed(2))
+                  : t("learn.download")}
             </button>
           ) : (
-            <p className="mt-4 rounded-xl bg-[var(--brand-soft)]/50 px-3 py-2.5 text-xs leading-relaxed text-[var(--muted)]">
-              {coursePrice <= 0
-                ? "Finish every lesson and quiz, then pay $0.50 for the certificate."
-                : "Finish every lesson and quiz. The certificate is included with this paid course."}
+            <p className="mt-3 text-xs leading-relaxed text-[var(--muted)]">
+              {coursePrice <= 0 ? t("learn.certFree") : t("learn.certPaid")}
             </p>
           )}
           {certError ? <p className="mt-2 text-xs text-red-600">{certError}</p> : null}
         </div>
 
-        <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4" aria-label="Course contents">
+        <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-3" aria-label="Course contents">
           {modules.map((module) => {
             const lessons = module.lessons ?? [];
             const quizzes = module.quizzes ?? [];
@@ -345,9 +344,7 @@ function LearnContent() {
 
             return (
               <div key={String(module.id)}>
-                <p className="mb-2 px-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-                  {module.title}
-                </p>
+                <p className="mb-1 px-2 text-xs font-semibold text-[var(--ink)]">{module.title}</p>
                 <ul className="space-y-1">
                   {lessons.map((lesson) => {
                     const key = `lesson-${lesson.id}`;
@@ -355,7 +352,7 @@ function LearnContent() {
                     const done = completedLessonIds.has(String(lesson.id));
                     const locked = Boolean(lesson.locked);
                     const meta = locked
-                      ? "Locked"
+                      ? t("learn.locked")
                       : `${lesson.content_type === "file" ? "PDF" : lesson.content_type}${
                           lesson.duration_minutes ? ` · ${lesson.duration_minutes}m` : ""
                         }`;
@@ -373,12 +370,12 @@ function LearnContent() {
                             })
                           }
                           className={cn(
-                            "flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition",
+                            "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition",
                             locked
-                              ? "cursor-not-allowed border-transparent opacity-70"
+                              ? "cursor-not-allowed opacity-50"
                               : active
-                                ? "border-[var(--brand)]/40 bg-[var(--brand-soft)] shadow-sm ring-1 ring-[var(--brand)]/15"
-                                : "border-transparent hover:border-[var(--line)] hover:bg-[var(--background)]",
+                                ? "bg-[var(--brand-soft)]"
+                                : "hover:bg-[#f4f6f8]",
                           )}
                           aria-current={active ? "true" : undefined}
                         >
@@ -425,12 +422,12 @@ function LearnContent() {
                             setSelection({ kind: "quiz", quiz, moduleTitle: module.title })
                           }
                           className={cn(
-                            "flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition",
+                            "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition",
                             locked
-                              ? "cursor-not-allowed border-transparent opacity-70"
+                              ? "cursor-not-allowed opacity-50"
                               : active
-                                ? "border-[var(--brand)]/40 bg-[var(--brand-soft)] shadow-sm ring-1 ring-[var(--brand)]/15"
-                                : "border-transparent hover:border-[var(--line)] hover:bg-[var(--background)]",
+                                ? "bg-[var(--brand-soft)]"
+                                : "hover:bg-[#f4f6f8]",
                           )}
                           aria-current={active ? "true" : undefined}
                         >
@@ -450,10 +447,12 @@ function LearnContent() {
                                 active ? "text-[var(--brand-strong)]" : "text-[var(--ink)]",
                               )}
                             >
-                              Quiz: {quiz.title}
+                              {t("learn.quiz")}: {quiz.title}
                             </span>
                             <span className="mt-0.5 block text-xs text-[var(--muted)]">
-                              {locked ? "Locked" : `Pass ${quiz.pass_score}%`}
+                              {locked
+                                ? t("learn.locked")
+                                : t("learn.pass").replace("{n}", String(quiz.pass_score))}
                             </span>
                           </span>
                         </button>
@@ -467,27 +466,37 @@ function LearnContent() {
         </nav>
       </aside>
 
-      <section className="surface min-h-[420px] p-5 md:p-8">
+      <section
+        className={cn(
+          "min-h-[420px] bg-white",
+          selection?.kind === "lesson" && selection.lesson.content_type === "file"
+            ? "overflow-hidden"
+            : "px-5 py-6 md:px-8 md:py-8",
+        )}
+      >
         {!selection ? (
           <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-4 px-4 py-12 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]">
               <MousePointerClick className="h-7 w-7" aria-hidden />
             </div>
             <div className="max-w-sm space-y-2">
-              <h2 className="font-display text-xl text-[var(--ink)]">Choose a lesson or quiz</h2>
-              <p className="text-sm leading-relaxed text-[var(--muted)]">
-                Pick an item from the course outline on the left to start learning.
-              </p>
+              <h2 className="font-display text-xl text-[var(--ink)]">{t("learn.pickTitle")}</h2>
+              <p className="text-sm leading-relaxed text-[var(--muted)]">{t("learn.pickHint")}</p>
             </div>
           </div>
         ) : selection.kind === "lesson" ? (
-          <div className="space-y-6">
-            <header className="space-y-3 border-b border-[var(--line)] pb-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand)]">
-                {selection.moduleTitle}
-              </p>
-              <div className="flex flex-wrap items-start gap-3">
-                <h2 className="font-display text-3xl leading-tight text-[var(--ink)]">
+          <div className={selection.lesson.content_type === "file" ? "" : "space-y-6"}>
+            <header
+              className={cn(
+                "space-y-2",
+                selection.lesson.content_type === "file"
+                  ? "px-5 pb-4 pt-5 md:px-6"
+                  : "space-y-3 border-b border-[var(--line)] pb-5",
+              )}
+            >
+              <p className="text-xs font-semibold text-[var(--brand)]">{selection.moduleTitle}</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="font-display text-2xl leading-tight text-[var(--ink)] md:text-3xl">
                   {selection.lesson.title}
                 </h2>
                 <span className="rounded-full bg-[var(--brand-soft)] px-3 py-1 text-xs font-semibold capitalize text-[var(--brand)]">
@@ -508,12 +517,24 @@ function LearnContent() {
             ) : null}
 
             {selection.lesson.body ? (
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--background)]/60 px-5 py-4 text-base leading-relaxed text-[var(--ink)] whitespace-pre-wrap">
+              <div
+                className={cn(
+                  "text-base leading-relaxed text-[var(--ink)] whitespace-pre-wrap",
+                    selection.lesson.content_type === "file"
+                    ? "mx-5 mt-4 px-1 py-3 text-[var(--ink)] md:mx-6"
+                    : "text-[var(--ink)]",
+                )}
+              >
                 {selection.lesson.body}
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-5">
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-3 border-t border-[var(--line)]",
+                selection.lesson.content_type === "file" ? "mx-5 my-4 md:mx-6" : "pt-5",
+              )}
+            >
               <button
                 type="button"
                 className="btn btn-primary"
@@ -533,18 +554,18 @@ function LearnContent() {
                 {completedLessonIds.has(String(selection.lesson.id)) ? (
                   <>
                     <CheckCircle2 className="h-4 w-4" aria-hidden />
-                    Lesson completed
+                    {t("learn.completed")}
                   </>
                 ) : lessonSaving ? (
-                  "Saving…"
+                  t("learn.saving")
                 ) : (
-                  "Mark lesson complete"
+                  t("learn.complete")
                 )}
               </button>
               {!completedLessonIds.has(String(selection.lesson.id)) ? (
                 <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
                   <Circle className="h-3 w-3" aria-hidden />
-                  Mark complete when you finish this lesson
+                  {t("learn.completeHint")}
                 </p>
               ) : null}
             </div>
@@ -581,6 +602,7 @@ function LearnContent() {
           }}
         />
       ) : null}
+      </div>
     </main>
   );
 }

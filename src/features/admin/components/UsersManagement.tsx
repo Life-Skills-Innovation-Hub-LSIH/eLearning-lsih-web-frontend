@@ -320,7 +320,11 @@ export function UsersManagement() {
                 const displayName = userDisplayName(user);
 
                 return (
-                  <TableRow key={user.id}>
+                  <TableRow
+                    key={user.id}
+                    className="cursor-pointer"
+                    onClick={() => router.push(`/admin/users/${user.id}`)}
+                  >
                     <TableCell className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         <UserAvatar
@@ -351,9 +355,13 @@ export function UsersManagement() {
                     <TableCell className="px-4 py-4 text-muted-foreground">
                       {formatDate(user.createdAt)}
                     </TableCell>
-                    <TableCell className="px-4 py-4">
+                    <TableCell className="px-4 py-4" onClick={(event) => event.stopPropagation()}>
                       <ActionMenu
                         items={[
+                          {
+                            label: "View details",
+                            onClick: () => router.push(`/admin/users/${user.id}`),
+                          },
                           {
                             label: "Edit details",
                             onClick: () => router.push(`/admin/users/${user.id}/edit`),

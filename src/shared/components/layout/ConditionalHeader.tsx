@@ -9,6 +9,8 @@ export function ConditionalHeader() {
     pathname.startsWith("/admin") ||
     pathname === "/login" ||
     pathname === "/register" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
     pathname === "/onboarding";
 
   if (hideHeader) return null;

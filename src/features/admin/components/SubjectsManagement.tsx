@@ -204,7 +204,11 @@ export function SubjectsManagement() {
               </TableRow>
             ) : (
               pagedSubjects.map((subject) => (
-                <TableRow key={subject.id}>
+                <TableRow
+                  key={subject.id}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/admin/subjects/${subject.id}`)}
+                >
                   <TableCell className="px-4 py-4">
                     <div className="flex items-start gap-3">
                       <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary">
@@ -245,9 +249,13 @@ export function SubjectsManagement() {
                   <TableCell className="px-4 py-4 text-muted-foreground">
                     {formatDate(subject.createdAt)}
                   </TableCell>
-                  <TableCell className="px-4 py-4">
+                  <TableCell className="px-4 py-4" onClick={(event) => event.stopPropagation()}>
                     <ActionMenu
                       items={[
+                        {
+                          label: "View details",
+                          onClick: () => router.push(`/admin/subjects/${subject.id}`),
+                        },
                         {
                           label: "Edit subject",
                           onClick: () => router.push(`/admin/subjects/${subject.id}/edit`),

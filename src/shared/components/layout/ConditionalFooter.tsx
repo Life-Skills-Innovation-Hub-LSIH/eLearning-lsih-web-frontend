@@ -12,6 +12,8 @@ export function ConditionalFooter() {
     pathname.startsWith("/my-courses") ||
     pathname === "/login" ||
     pathname === "/register" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
     pathname === "/onboarding";
 
   if (hideFooter) return null;
