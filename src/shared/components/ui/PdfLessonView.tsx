@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download, ZoomIn, ZoomOut } from "lucide-react";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
 type Props = {
   url: string;
@@ -14,11 +15,7 @@ const MAX_ZOOM = 2;
 export function PdfLessonView({ url, title }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasMap = useRef(new Map<number, HTMLCanvasElement>());
-  const docRef = useRef<{
-    cleanup: (keepLoadedFonts?: boolean) => Promise<unknown>;
-    getPage: (n: number) => Promise<PdfPage>;
-    numPages: number;
-  } | null>(null);
+  const docRef = useRef<PDFDocumentProxy | null>(null);
   const [page, setPage] = useState(1);
   const [pageCount, setPageCount] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -33,25 +30,19 @@ export function PdfLessonView({ url, title }: Props) {
     setPageCount(0);
     canvasMap.current.clear();
 
-    let task: {
-      destroy: () => Promise<void>;
-      promise: Promise<{
-        numPages: number;
-        cleanup: () => Promise<unknown>;
-        getPage: (n: number) => Promise<PdfPage>;
-      }>;
-    } | null = null;
+    let task: PDFDocumentLoadingTask | null = null;
 
     void (async () => {
       const pdfjs = await import("pdfjs-dist");
       pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-      task = pdfjs.getDocument({
+      const loading = pdfjs.getDocument({
         url,
         disableAutoFetch: true,
         rangeChunkSize: 65536,
       });
+      task = loading;
       try {
-        const doc = await task.promise;
+        const doc = await loading.promise;
         if (cancelled) {
           await doc.cleanup();
           return;
@@ -90,7 +81,7 @@ export function PdfLessonView({ url, title }: Props) {
     if (status !== "ready" || !doc || !stage || pageCount === 0) return;
 
     let cancelled = false;
-    const tasks: { cancel: () => void }[] = [];
+    const tasks: RenderTask[] = [];
 
     void (async () => {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -252,12 +243,3 @@ function ToolbarButton({
 function roundZoom(value: number) {
   return Math.round(value * 100) / 100;
 }
-
-type PdfPage = {
-  getViewport: (params: { scale: number }) => { width: number; height: number };
-  render: (params: {
-    canvas: HTMLCanvasElement;
-    viewport: { width: number; height: number };
-    transform?: number[];
-  }) => { cancel: () => void; promise: Promise<void> };
-};
