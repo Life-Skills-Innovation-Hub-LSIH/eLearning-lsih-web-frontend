@@ -12,6 +12,7 @@ export type ApiUser = {
   last_name: string;
   username: string;
   email?: string;
+  verified?: boolean;
   avatar?: string | null;
   onboarding_track?: OnboardingTrack | null;
   role: User["role"];
@@ -42,6 +43,7 @@ export function mapAuthUser(user: ApiUser): User {
     lastName: user.last_name,
     username: user.username,
     email: user.email || `${user.username}@lsih.local`,
+    verified: user.verified ?? true,
     avatar: user.avatar ?? null,
     onboardingTrack: user.onboarding_track ?? null,
     role: role as User["role"],
@@ -133,6 +135,26 @@ export async function changePasswordWithApi(
       password_confirmation: input.confirmPassword,
     },
   });
+}
+
+export async function fetchVerifyStatus(token: string): Promise<{ verified: boolean; user: User }> {
+  const response = await apiRequest<{ data: { verified: boolean; user: ApiUser } }>("/auth/verify/status", {
+    token,
+  });
+  return { verified: response.data.verified, user: mapAuthUser(response.data.user) };
+}
+
+export async function sendEmailOtp(token: string): Promise<{ message: string; email?: string; debug_code?: string }> {
+  return apiRequest("/auth/verify/email/send", { method: "POST", token });
+}
+
+export async function confirmEmailOtp(token: string, code: string): Promise<User> {
+  const response = await apiRequest<{ data: { user: ApiUser } }>("/auth/verify/email", {
+    method: "POST",
+    token,
+    body: { code },
+  });
+  return mapAuthUser(response.data.user);
 }
 
 export async function updateProfileWithApi(

@@ -253,6 +253,10 @@ const dict: Dictionary = {
   "course.tabReviews": { km: "ការវាយតម្លៃ", en: "Reviews" },
   "course.enrollFree": { km: "ចុះឈ្មោះឥតគិតថ្លៃ", en: "Enroll for free" },
   "course.enrollSub": { km: "ចាប់ផ្តើមរៀនឥតគិតថ្លៃ", en: "Start learning free" },
+  "course.subscribeMonth": { km: "ជាវ ១ ខែ", en: "Subscribe for 1 month" },
+  "course.subscribeMonthHint": { km: "បើកវគ្គបង់ប្រាក់ទាំងអស់", en: "Opens every paid course" },
+  "course.enrollPaid": { km: "ចុះឈ្មោះវគ្គនេះ", en: "Enroll in course" },
+  "course.enrollPaidHint": { km: "រួមក្នុងសិទ្ធិរៀន ១ ខែរបស់អ្នក", en: "Included with your 1-month access" },
   "course.loginEnroll": { km: "ចូលដើម្បីចុះឈ្មោះ", en: "Log in to enroll" },
   "course.instructors": { km: "គ្រូបង្រៀន៖", en: "Instructors:" },
   "course.whatYouLearn": { km: "អ្វីដែលអ្នកនឹងរៀន", en: "What you'll learn" },
@@ -314,8 +318,8 @@ const dict: Dictionary = {
   "course.assignmentCount": { km: "{n} កិច្ចការ", en: "{n} assignment" },
   "course.assignmentsCount": { km: "{n} កិច្ចការ", en: "{n} assignments" },
   "course.unlockPaid": {
-    km: "បើកមេរៀនដោយ {price} សម្រាប់ ១ ខែ",
-    en: "Unlock with {price} for 1 month",
+    km: "ជាវ ១ ខែ ដើម្បីបើកមេរៀនទាំងនេះ",
+    en: "Subscribe for 1 month to unlock these lessons",
   },
   "course.showModuleContent": {
     km: "បង្ហាញព័ត៌មានអំពីមាតិកាម៉ូឌុល",
@@ -410,8 +414,8 @@ const dict: Dictionary = {
   "learn.outline": { km: "មាតិកាវគ្គ", en: "Course outline" },
   "learn.progress": { km: "វឌ្ឍនភាព", en: "Progress" },
   "learn.preview": {
-    km: "មេរៀន ២ ដំបូងបើកឲ្យមើល។ បង់ ${price} រយៈពេល ១ ខែ ដើម្បីបើកវគ្គទាំងមូល។",
-    en: "The first 2 lessons are open. Pay ${price} for 1 month to unlock the rest of this course.",
+    km: "មេរៀន ២ ដំបូងបើកឲ្យមើល។ ជាវ ១ ខែ ដើម្បីបើកវគ្គបង់ប្រាក់ទាំងអស់។",
+    en: "The first 2 lessons are open. Subscribe for 1 month to unlock every paid course.",
   },
   "learn.certFree": {
     km: "បញ្ចប់មេរៀន និងសំណួរទាំងអស់ រួចបង់ $0.50 សម្រាប់វិញ្ញាបនបត្រ។",
@@ -439,6 +443,63 @@ const dict: Dictionary = {
   "learn.locked": { km: "ចាក់សោ", en: "Locked" },
   "learn.quiz": { km: "សំណួរ", en: "Quiz" },
   "learn.pass": { km: "ជាប់ {n}%", en: "Pass {n}%" },
+  "learn.subscribeMonth": { km: "ជាវ ១ ខែ", en: "Subscribe for 1 month" },
+
+  "subscribe.eyebrow": { km: "សិទ្ធិរៀន ១ ខែ", en: "1-month access" },
+  "subscribe.title": { km: "ជាវដើម្បីរៀន", en: "Subscribe to study" },
+  "subscribe.subtitle": {
+    km: "ការបង់ម្តងបើកវគ្គបង់ប្រាក់ទាំងអស់រយៈពេល ១ ខែ។ វគ្គឥតគិតថ្លៃនៅតែបើកជាមួយគណនីរបស់អ្នក។",
+    en: "One payment opens every paid course for 1 month. Free courses stay open with your account.",
+  },
+  "subscribe.priceLabel": { km: "តម្លៃប្រចាំខែ", en: "Monthly price" },
+  "subscribe.benefitCourses": { km: "ចុះឈ្មោះវគ្គបង់ប្រាក់ទាំងអស់", en: "Enroll in every paid course" },
+  "subscribe.benefitLessons": { km: "មេរៀន សំណួរ និងវឌ្ឍនភាព", en: "Lessons, quizzes, and progress" },
+  "subscribe.benefitCert": { km: "វិញ្ញាបនបត្ររួមក្នុងវគ្គបង់ប្រាក់", en: "Certificate included on paid courses" },
+  "subscribe.benefitCoupon": { km: "គូប៉ុងអាចបញ្ចុះតម្លៃ", en: "Coupon can lower the price" },
+  "subscribe.active": { km: "សិទ្ធិរៀន ១ ខែរបស់អ្នកកំពុងដំណើរការ។", en: "Your 1-month access is active." },
+  "subscribe.continue": { km: "បន្ត", en: "Continue" },
+  "subscribe.pay": { km: "បង់ ${price} សម្រាប់ ១ ខែ", en: "Pay ${price} for 1 month" },
+  "subscribe.paying": { km: "កំពុងបើកការបង់ប្រាក់…", en: "Opening payment…" },
+  "subscribe.loading": { km: "កំពុងផ្ទុកទំព័រជាវ…", en: "Loading subscribe…" },
+  "subscribe.error": { km: "មិនអាចចាប់ផ្តើមការបង់ប្រាក់បានទេ។", en: "Could not start checkout." },
+  "subscribe.checkoutTitle": { km: "សិទ្ធិរៀន ១ ខែ", en: "1-month study access" },
+  "subscribe.checkoutReview": {
+    km: "ពិនិត្យសិទ្ធិរៀន ១ ខែ រួចស្កេន KHQR ដើម្បីបង់។",
+    en: "Review 1-month study access, then scan the KHQR to pay.",
+  },
+  "subscribe.checkoutPaid": {
+    km: "វគ្គបង់ប្រាក់ទាំងអស់បើករយៈពេល ១ ខែ។",
+    en: "Every paid course stays open for 1 month.",
+  },
+  "subscribe.checkoutPending": {
+    km: "បង់ម្តង។ វគ្គបង់ប្រាក់ទាំងអស់បើក ១ ខែ បន្ទាប់ពីបញ្ជាក់ការស្កេន។",
+    en: "One-time payment. Every paid course stays open for 1 month after the scan is confirmed.",
+  },
+  "subscribe.includedCourses": { km: "វគ្គបង់ប្រាក់ទាំងអស់រយៈពេល ១ ខែ", en: "Every paid course for 1 month" },
+  "subscribe.includedLessons": { km: "មេរៀន និងសំណួរទាំងអស់", en: "All lessons and quizzes" },
+  "subscribe.includedCert": { km: "វិញ្ញាបនបត្ររួម", en: "Certificate included" },
+  "subscribe.includedScan": { km: "ស្កេនដោយ ABA ឬកម្មវិធីធនាគារណាមួយ", en: "Scan with ABA or any banking app" },
+
+  "verify.title": { km: "ផ្ទៀងផ្ទាត់អ៊ីមែល", en: "Verify your email" },
+  "verify.subtitle": {
+    km: "យើងបានផ្ញើលេខកូដ ៦ ខ្ទង់ទៅ {email}",
+    en: "We sent a 6-digit code to {email}",
+  },
+  "verify.welcomeTitle": { km: "ផ្ទៀងផ្ទាត់", en: "Verify" },
+  "verify.welcomeSubtitle": { km: "ជំហានចុងក្រោយ", en: "One last step" },
+  "verify.code": { km: "បញ្ចូលលេខកូដ ៦ ខ្ទង់", en: "Enter the 6-digit code" },
+  "verify.confirmEmail": { km: "បញ្ជាក់លេខកូដ", en: "Confirm code" },
+  "verify.confirming": { km: "កំពុងផ្ទៀងផ្ទាត់…", en: "Verifying…" },
+  "verify.resend": { km: "ផ្ញើលេខកូដថ្មី", en: "Send a new code" },
+  "verify.resendIn": { km: "ផ្ញើម្ដងទៀតក្នុង {n} វិនាទី", en: "Resend in {n}s" },
+  "verify.sending": { km: "កំពុងផ្ញើលេខកូដ…", en: "Sending code…" },
+  "verify.localCode": {
+    km: "សម្រាប់សាកល្បងក្នុងម៉ាស៊ីននេះ លេខកូដគឺ {code}",
+    en: "For local testing, the code is {code}",
+  },
+  "verify.emailError": { km: "មិនអាចផ្ញើលេខកូដអ៊ីមែលបានទេ។", en: "Could not send the email code." },
+  "verify.codeError": { km: "មិនអាចផ្ទៀងផ្ទាត់លេខកូដនោះបានទេ។", en: "Could not verify that code." },
+  "verify.logout": { km: "ប្រើគណនីផ្សេង", en: "Use a different account" },
 };
 
 type LocaleContextValue = {

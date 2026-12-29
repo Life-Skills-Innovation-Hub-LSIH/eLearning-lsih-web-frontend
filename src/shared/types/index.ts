@@ -148,6 +148,7 @@ export interface User {
   subscriptionExpiresAt?: string | null;
   subscriptionActiveDays?: number | null;
   subscriptionActive?: boolean;
+  verified?: boolean;
 }
 
 export interface Lesson {

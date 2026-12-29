@@ -5,7 +5,6 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@/shared/api/client";
 import { PasswordInput } from "@/shared/components/ui/PasswordInput";
-import { hasCompletedOnboarding } from "@/features/onboarding/lib/onboarding-storage";
 import { useLocale } from "@/shared/i18n/locale-context";
 import { registerWithApi } from "../api/auth-api";
 import { AuthSplitLayout } from "./AuthSplitLayout";
@@ -51,11 +50,8 @@ export function RegisterForm() {
         confirmPassword,
       });
       skipHomeRedirect.current = true;
-      const redirectTo = applySession(result);
-      const userId = String(result.user.id);
-      const alreadyDone =
-        Boolean(result.user.onboarding_track) || hasCompletedOnboarding(userId);
-      router.push(alreadyDone ? redirectTo : "/onboarding");
+      applySession(result);
+      router.push("/verify");
     } catch (err) {
       if (err instanceof ApiError) {
         setError(Object.values(err.body?.errors ?? {})[0]?.[0] ?? err.message);

@@ -10,6 +10,9 @@ type Summary = {
   listPrice: number;
   accessLabel: string;
   included: string[];
+  reviewHint?: string;
+  paidHint?: string;
+  pendingHint?: string;
 };
 
 type Props = {
@@ -131,8 +134,8 @@ export function BakongCheckoutDialog({
           </h2>
           <p className="mt-2 text-sm text-[#64748b]">
             {paid
-              ? "The payment is confirmed. Continue to open this course."
-              : "Review this course, then scan the KHQR to pay."}
+              ? summary?.paidHint || "The payment is confirmed. Continue to open this course."
+              : summary?.reviewHint || "Review this course, then scan the KHQR to pay."}
           </p>
 
           <div className="mt-8 overflow-hidden rounded-2xl border border-[#e6e8ec]">
@@ -215,8 +218,8 @@ export function BakongCheckoutDialog({
           </div>
           <p className="mt-2 text-sm text-[#64748b]">
             {paid
-              ? "This course stays open for 1 month."
-              : "One-time payment. This course stays open for 1 month after the scan is confirmed."}
+              ? summary?.paidHint || "This course stays open for 1 month."
+              : summary?.pendingHint || "One-time payment. This course stays open for 1 month after the scan is confirmed."}
           </p>
           {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
         </section>

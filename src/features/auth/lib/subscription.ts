@@ -16,7 +16,7 @@ export function subscriptionBlockedMessage(user: User | null | undefined): strin
     user.subscriptionExpiresAt &&
     new Date(user.subscriptionExpiresAt).getTime() <= Date.now()
   ) {
-    return "Your 1-month access has ended. Pay the course price to continue.";
+    return "Your 1-month access has ended. Subscribe again to continue.";
   }
-  return "Pay the course price for 1 month. A coupon can lower it. Free courses stay open with your account.";
+  return "Subscribe for 1 month to open every paid course. A coupon can lower the price. Free courses stay open with your account.";
 }

@@ -258,9 +258,10 @@ export async function fetchCatalogSubjects(): Promise<CatalogSubject[]> {
   return unwrapList(payload);
 }
 
-export async function fetchCatalogCourse(slugOrId: string): Promise<CatalogCourse> {
+export async function fetchCatalogCourse(slugOrId: string, token?: string | null): Promise<CatalogCourse> {
   const payload = await apiRequest<{ data?: CatalogCourse } | CatalogCourse>(
     `/catalog/courses/${encodeURIComponent(slugOrId)}`,
+    token ? { token } : undefined,
   );
   return unwrapData(payload);
 }
@@ -338,16 +339,25 @@ export type BakongCheckout = {
   paid?: boolean;
 };
 
+export type BillingPlan = {
+  monthly_price: number;
+  currency: string;
+  duration: string;
+};
+
+export async function fetchBillingPlan(): Promise<BillingPlan> {
+  const payload = await apiRequest<{ data: BillingPlan }>("/billing/plan");
+  return payload.data;
+}
+
 export async function startSubscriptionCheckout(
   token: string,
-  courseId: string,
   couponCode?: string,
 ): Promise<BakongCheckout> {
   const payload = await apiRequest<{ data: BakongCheckout }>("/billing/subscribe", {
     method: "POST",
     token,
     body: {
-      course_id: Number(courseId),
       coupon_code: couponCode?.trim() || undefined,
     },
   });

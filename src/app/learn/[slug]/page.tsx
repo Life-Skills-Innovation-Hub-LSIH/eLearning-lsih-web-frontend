@@ -259,9 +259,9 @@ function LearnContent() {
                 </p>
                 <p className="mt-2 text-amber-900/90">{subscriptionBlockedMessage(user)}</p>
               </div>
-              <button type="button" className="btn btn-secondary cursor-not-allowed opacity-70" disabled>
-                Enroll when subscription is active
-              </button>
+              <Link href={`/subscribe?next=${encodeURIComponent(`/learn/${params.slug}`)}`} className="btn btn-primary">
+                {t("learn.subscribeMonth")}
+              </Link>
             </div>
           )}
 

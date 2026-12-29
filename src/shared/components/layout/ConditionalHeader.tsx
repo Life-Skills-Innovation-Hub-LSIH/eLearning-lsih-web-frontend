@@ -11,7 +11,8 @@ export function ConditionalHeader() {
     pathname === "/register" ||
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
-    pathname === "/onboarding";
+    pathname === "/onboarding" ||
+    pathname === "/verify";
 
   if (hideHeader) return null;
   return <SiteHeader />;

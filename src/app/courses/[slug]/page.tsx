@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { CourseCatalogDetail } from "@/features/courses";
+import { useAuth } from "@/features/auth";
 import { PageLoader } from "@/shared/components/ui/PageLoader";
 import { useLocale } from "@/shared/i18n/locale-context";
 import {
@@ -15,22 +16,23 @@ export default function CourseDetailsPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
   const { t } = useLocale();
+  const { token, ready } = useAuth();
   const [course, setCourse] = useState<CatalogCourse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!slug) return;
+    if (!slug || !ready) return;
     setLoading(true);
     setError("");
-    fetchCatalogCourse(slug)
+    fetchCatalogCourse(slug, token)
       .then(setCourse)
       .catch((err) => {
         setCourse(null);
         setError(err instanceof Error ? err.message : t("course.notFound"));
       })
       .finally(() => setLoading(false));
-  }, [slug, t]);
+  }, [slug, t, token, ready]);
 
   if (loading) {
     return (

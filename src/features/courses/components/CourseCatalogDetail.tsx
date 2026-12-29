@@ -637,7 +637,7 @@ function ModuleDetails({
       {price > 0 && (lockedLessons.length > 0 || lockedQuizzes.length > 0) ? (
         <div className="pt-2">
           <h3 className="mb-2 text-sm font-semibold text-[var(--ink)]">
-            {t("course.unlockPaid").replace("{price}", `$${price.toFixed(2)}`)}
+            {t("course.unlockPaid")}
           </h3>
           <ul className="space-y-1.5">
             {lockedLessons.map((lesson) => (

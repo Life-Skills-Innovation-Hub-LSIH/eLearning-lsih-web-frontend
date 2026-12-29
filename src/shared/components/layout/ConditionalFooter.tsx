@@ -14,7 +14,8 @@ export function ConditionalFooter() {
     pathname === "/register" ||
     pathname === "/forgot-password" ||
     pathname === "/reset-password" ||
-    pathname === "/onboarding";
+    pathname === "/onboarding" ||
+    pathname === "/verify";
 
   if (hideFooter) return null;
   return <SiteFooter />;

@@ -21,6 +21,10 @@ export function LoginForm() {
 
   useEffect(() => {
     if (!ready || !user) return;
+    if (user.role === "student" && user.verified === false) {
+      router.replace("/verify");
+      return;
+    }
     if (
       user.role === "student" &&
       !user.onboardingTrack &&

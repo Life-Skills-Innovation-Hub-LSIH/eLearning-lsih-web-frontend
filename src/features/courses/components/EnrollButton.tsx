@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { hasActiveSubscription, useAuth } from "@/features/auth";
-import { BakongCheckoutDialog } from "@/features/learning/components/BakongCheckout";
-import { startSubscriptionCheckout, type BakongCheckout } from "@/features/learning/api/enrollment-api";
 import { ApiError } from "@/shared/api/client";
 import { useLocale } from "@/shared/i18n/locale-context";
 
@@ -17,13 +15,12 @@ type Props = {
   variant?: "default" | "hero" | "bar";
 };
 
-export function EnrollButton({ courseId, slug, title, price, variant = "default" }: Props) {
-  const { user, ready, token, isEnrolled, enroll, refreshUser } = useAuth();
+export function EnrollButton({ courseId, slug, price, variant = "default" }: Props) {
+  const { user, ready, token, isEnrolled, enroll } = useAuth();
   const { t } = useLocale();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [checkout, setCheckout] = useState<BakongCheckout | null>(null);
   const enrolled = isEnrolled(courseId);
   const subscribed = hasActiveSubscription(user);
   const isFree = price <= 0;
@@ -84,10 +81,10 @@ export function EnrollButton({ courseId, slug, title, price, variant = "default"
               .finally(() => setLoading(false));
           }}
         >
-          {loading ? "Enrolling…" : isFree ? t("course.enrollFree") : "Enroll in course"}
+          {loading ? "Enrolling…" : isFree ? t("course.enrollFree") : t("course.enrollPaid")}
           {hero && !loading ? (
             <span className="mt-0.5 text-xs font-normal text-white/90">
-              {isFree ? t("course.enrollSub") : "Included with your 1-month access"}
+              {isFree ? t("course.enrollSub") : t("course.enrollPaidHint")}
             </span>
           ) : null}
         </button>
@@ -96,68 +93,21 @@ export function EnrollButton({ courseId, slug, title, price, variant = "default"
     );
   }
 
-  const payLabel = `Pay $${price.toFixed(2)} for 1 month`;
-
   return (
     <div className={bar ? "flex w-[13.5rem] shrink-0 flex-col items-stretch gap-1" : "flex w-fit flex-col items-start gap-2"}>
-      <button
-        type="button"
+      <Link
+        href={`/subscribe?next=${encodeURIComponent(`/courses/${slug}`)}`}
         className={buttonClass}
-        disabled={loading}
-        onClick={() => {
-          setLoading(true);
-          setError("");
-          void startSubscriptionCheckout(token, courseId)
-            .then((session) => {
-              if ((session.status === "paid" || session.paid) && !session.id) {
-                return refreshUser()
-                  .then(() => enroll(courseId))
-                  .then(() => router.push(`/learn/${slug}`));
-              }
-              setCheckout(session);
-            })
-            .catch(fail)
-            .finally(() => setLoading(false));
-        }}
       >
-        {loading ? "Opening payment…" : payLabel}
-        {hero && !loading ? (
+        {t("course.subscribeMonth")}
+        {hero ? (
           <span className="mt-0.5 text-xs font-normal text-white/90">
-            Unlocks this course for 1 month
+            {t("course.subscribeMonthHint")}
           </span>
         ) : null}
-      </button>
+      </Link>
       {error ? (
         <p className={`text-xs leading-snug text-red-600 ${bar ? "text-right" : ""}`}>{error}</p>
-      ) : null}
-      {checkout?.id ? (
-        <BakongCheckoutDialog
-          token={token}
-          checkout={checkout}
-          summary={{
-            title: title || "Course access",
-            listPrice: price,
-            accessLabel: "1 month",
-            included: [
-              "Full course access for 1 month",
-              "All lessons and quizzes",
-              "Certificate included",
-              "Scan with ABA or any banking app",
-            ],
-          }}
-          onClose={() => setCheckout(null)}
-          onRetry={() => startSubscriptionCheckout(token, courseId).then(setCheckout)}
-          onApplyCoupon={(code) => startSubscriptionCheckout(token, courseId, code).then(setCheckout)}
-          onPaid={() => {
-            setCheckout(null);
-            setLoading(true);
-            void refreshUser()
-              .then(() => enroll(courseId))
-              .then(() => router.push(`/learn/${slug}`))
-              .catch(fail)
-              .finally(() => setLoading(false));
-          }}
-        />
       ) : null}
     </div>
   );

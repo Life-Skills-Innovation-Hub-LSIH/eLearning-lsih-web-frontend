@@ -124,8 +124,8 @@ function AccountContent() {
           {!subscriptionOk ? (
             <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
               {subscriptionBlockedMessage(user)}{" "}
-              <Link href="/contact" className="font-semibold underline">
-                Contact us
+              <Link href="/subscribe" className="font-semibold underline">
+                Subscribe
               </Link>
             </p>
           ) : null}
