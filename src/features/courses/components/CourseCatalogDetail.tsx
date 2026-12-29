@@ -110,7 +110,6 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
     const first = course.modules?.[0];
     return new Set(first ? [String(first.id)] : []);
   });
-  const [contentOpen, setContentOpen] = useState<Set<string>>(() => new Set());
   const [compactNav, setCompactNav] = useState(false);
   const [pendingSection, setPendingSection] = useState<Tab | null>(null);
 
@@ -379,22 +378,29 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
         <section id="course-courses" className="scroll-mt-[12rem]">
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div>
-              <h2 className="text-[1.35rem] font-semibold text-[#1b1f24]">
-                {t("course.thereAreModules").replace("{n}", String(modules.length))}
+              <h2 className="text-[1.35rem] font-semibold tracking-tight text-[var(--ink)]">
+                {t("course.curriculum")}
               </h2>
+              <p className="mt-1.5 text-sm text-[var(--muted)]">
+                {t("course.thereAreModules").replace("{n}", String(modules.length))}
+                {lessonCount > 0
+                  ? ` · ${t("course.lessonsCount").replace("{n}", String(lessonCount))}`
+                  : ""}
+              </p>
 
               {modules.length === 0 ? (
-                <p className="mt-8 rounded-xl border border-[var(--line)] p-6 text-[var(--muted)]">
+                <p className="mt-6 rounded-2xl border border-[var(--line)] p-6 text-[var(--muted)]">
                   {t("course.noModules")}
                 </p>
               ) : (
-                <div className="mt-8 border-y border-[#e0e0e0]">
+                <div className="mt-6 space-y-3">
                   {modules.map((module, index) => {
                     const key = String(module.id);
                     const open = openModules.has(key);
                     const minutes = moduleMinutes(module);
                     const duration = formatDuration(minutes, t);
                     const includes = moduleIncludes(module);
+                    const moduleLessonCount = module.lessons?.length ?? 0;
                     const included: Array<{ icon: typeof SquarePlay; label: string }> = [];
                     if (includes.videos > 0) {
                       included.push({
@@ -422,15 +428,18 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
                         ).replace("{n}", String(includes.assignments)),
                       });
                     }
-                    const showingContent = contentOpen.has(key);
                     return (
                       <article
                         key={key}
-                        className="group border-b border-[#e0e0e0] bg-white last:border-b-0"
+                        className={`overflow-hidden rounded-2xl border bg-white transition ${
+                          open
+                            ? "border-[color-mix(in_srgb,var(--brand)_28%,white)] shadow-[0_8px_24px_rgba(15,23,42,0.05)]"
+                            : "border-[#e6e8ec] hover:border-[#d5dbe3]"
+                        }`}
                       >
                         <button
                           type="button"
-                          className="flex w-full items-start justify-between gap-6 px-3 py-4 text-left sm:px-4"
+                          className="flex w-full items-center gap-3 px-4 py-4 text-left sm:gap-4 sm:px-5"
                           aria-expanded={open}
                           onClick={() =>
                             setOpenModules((current) => {
@@ -441,67 +450,50 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
                             })
                           }
                         >
-                          <span className="min-w-0">
-                            <span className="block text-[1.05rem] font-semibold text-[#1b1f24]">
-                              {module.title}
-                            </span>
-                            <span className="mt-1 block text-sm text-[#5f6368]">
-                              {t("course.moduleLabel").replace("{n}", String(index + 1))}
-                              {duration ? ` · ${t("course.toComplete").replace("{n}", duration)}` : ""}
-                            </span>
-                          </span>
                           <span
-                            className={`inline-flex shrink-0 items-center gap-1.5 pt-1 text-sm font-semibold ${
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                               open
-                                ? "text-[var(--brand)]"
-                                : "text-[#5f6368] group-hover:text-[var(--brand)]"
+                                ? "bg-[var(--brand)] text-white"
+                                : "bg-[var(--brand-soft)] text-[var(--brand)]"
                             }`}
                           >
-                            <span className={open ? "inline" : "hidden group-hover:inline"}>
-                              {t("course.courseDetails")}
-                            </span>
-                            <ChevronDown
-                              className={`h-5 w-5 transition ${open ? "rotate-180" : "group-hover:rotate-180"}`}
-                            />
+                            {index + 1}
                           </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[1.02rem] font-semibold text-[var(--ink)]">
+                              {module.title}
+                            </span>
+                            <span className="mt-0.5 block text-sm text-[var(--muted)]">
+                              {t("course.moduleLabel").replace("{n}", String(index + 1))}
+                              {moduleLessonCount
+                                ? ` · ${t("course.lessonsCount").replace("{n}", String(moduleLessonCount))}`
+                                : ""}
+                              {duration ? ` · ${duration}` : ""}
+                            </span>
+                          </span>
+                          <ChevronDown
+                            className={`h-5 w-5 shrink-0 text-[#7b8794] transition ${open ? "rotate-180 text-[var(--brand)]" : ""}`}
+                          />
                         </button>
                         {open ? (
-                          <div className="max-w-3xl px-3 pb-5 sm:px-4">
+                          <div className="border-t border-[#eef1f5] px-4 pb-5 pt-4 sm:px-5">
                             {module.description ? (
-                              <p className="text-sm leading-relaxed text-[#3c4043]">{module.description}</p>
+                              <p className="text-sm leading-relaxed text-[#3d4a5c]">{module.description}</p>
                             ) : null}
                             {included.length > 0 ? (
-                              <div className={module.description ? "mt-5" : ""}>
-                                <p className="text-sm font-semibold text-[#1b1f24]">{t("course.whatsIncluded")}</p>
-                                <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-                                  {included.map((item) => (
-                                    <li key={item.label} className="inline-flex items-center gap-2 text-sm text-[#3c4043]">
-                                      <item.icon className="h-4 w-4 text-[#5f6368]" strokeWidth={1.75} />
-                                      {item.label}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
+                              <ul className={`flex flex-wrap gap-2 ${module.description ? "mt-4" : ""}`}>
+                                {included.map((item) => (
+                                  <li
+                                    key={item.label}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f7fb] px-3 py-1 text-xs font-medium text-[#3d4a5c]"
+                                  >
+                                    <item.icon className="h-3.5 w-3.5 text-[var(--brand)]" strokeWidth={1.9} />
+                                    {item.label}
+                                  </li>
+                                ))}
+                              </ul>
                             ) : null}
-                            <button
-                              type="button"
-                              className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--brand)]"
-                              aria-expanded={showingContent}
-                              onClick={() =>
-                                setContentOpen((current) => {
-                                  const next = new Set(current);
-                                  if (next.has(key)) next.delete(key);
-                                  else next.add(key);
-                                  return next;
-                                })
-                              }
-                            >
-                              {showingContent ? t("course.hideModuleContent") : t("course.showModuleContent")}
-                              <ChevronDown className={`h-4 w-4 transition ${showingContent ? "rotate-180" : ""}`} />
-                            </button>
-                            {showingContent ? (
-                              <ModuleDetails module={module} price={course.price ?? 0} t={t} />
-                            ) : null}
+                            <ModuleDetails module={module} price={course.price ?? 0} t={t} />
                           </div>
                         ) : null}
                       </article>
@@ -511,7 +503,7 @@ export function CourseCatalogDetail({ course }: { course: CatalogCourse }) {
               )}
             </div>
 
-            <aside className="h-fit rounded-xl border border-[#e6e8ec] p-5 lg:sticky lg:top-44">
+            <aside className="h-fit rounded-2xl border border-[#e6e8ec] bg-[#f8fafc] p-5 lg:sticky lg:top-44">
               <h3 className="text-base font-semibold text-[#1b1f24]">
                 {locale === "km" ? "គ្រូបង្រៀន" : "Instructor"}
               </h3>
@@ -593,42 +585,83 @@ function ModuleDetails({
   const openQuizzes = quizzes.filter((quiz) => !quiz.locked);
   const lockedQuizzes = quizzes.filter((quiz) => quiz.locked);
 
+  function LessonIcon({
+    type,
+    locked,
+  }: {
+    type?: "video" | "text" | "file" | "quiz";
+    locked?: boolean;
+  }) {
+    if (locked) return <Lock className="h-4 w-4" strokeWidth={2} />;
+    if (type === "video") return <SquarePlay className="h-4 w-4" strokeWidth={1.9} />;
+    if (type === "file") return <FileText className="h-4 w-4" strokeWidth={1.9} />;
+    if (type === "quiz") return <ClipboardList className="h-4 w-4" strokeWidth={1.9} />;
+    return <BookOpen className="h-4 w-4" strokeWidth={1.9} />;
+  }
+
   return (
-    <div className="mt-4 space-y-4 border-t border-[#e3e8ef] pt-4">
+    <div className="mt-4 space-y-2">
       {openLessons.length > 0 || openQuizzes.length > 0 ? (
-        <div>
-          <ul className="space-y-2.5">
-            {openLessons.map((lesson) => (
-              <li key={String(lesson.id)} className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink)]">
-                <Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.4} />
-                <span>{lesson.title}</span>
-              </li>
-            ))}
-            {openQuizzes.map((quiz) => (
-              <li key={String(quiz.id)} className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink)]">
-                <Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.4} />
-                <span>{t("course.quizLabel").replace("{title}", quiz.title)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="space-y-1.5">
+          {openLessons.map((lesson) => (
+            <li
+              key={String(lesson.id)}
+              className="flex items-center gap-3 rounded-xl bg-[#f7f9fc] px-3 py-2.5 text-sm text-[var(--ink)]"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--brand)] shadow-[0_0_0_1px_rgba(15,23,42,0.05)]">
+                <LessonIcon type={lesson.content_type} />
+              </span>
+              <span className="min-w-0 flex-1 leading-snug">{lesson.title}</span>
+              {lesson.duration_minutes ? (
+                <span className="shrink-0 text-xs text-[var(--muted)]">
+                  {t("course.durationMinutes").replace("{n}", String(lesson.duration_minutes))}
+                </span>
+              ) : null}
+            </li>
+          ))}
+          {openQuizzes.map((quiz) => (
+            <li
+              key={String(quiz.id)}
+              className="flex items-center gap-3 rounded-xl bg-[#f7f9fc] px-3 py-2.5 text-sm text-[var(--ink)]"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--brand)] shadow-[0_0_0_1px_rgba(15,23,42,0.05)]">
+                <LessonIcon type="quiz" />
+              </span>
+              <span className="min-w-0 flex-1 leading-snug">
+                {t("course.quizLabel").replace("{title}", quiz.title)}
+              </span>
+            </li>
+          ))}
+        </ul>
       ) : null}
       {price > 0 && (lockedLessons.length > 0 || lockedQuizzes.length > 0) ? (
-        <div>
-          <h3 className="mb-3 text-sm font-semibold text-[var(--ink)]">
-            Unlock with ${price.toFixed(2)} for 1 month
+        <div className="pt-2">
+          <h3 className="mb-2 text-sm font-semibold text-[var(--ink)]">
+            {t("course.unlockPaid").replace("{price}", `$${price.toFixed(2)}`)}
           </h3>
-          <ul className="space-y-3">
+          <ul className="space-y-1.5">
             {lockedLessons.map((lesson) => (
-              <li key={String(lesson.id)} className="flex items-start gap-3 text-sm leading-relaxed text-[#6b7785]">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
-                <span>{lesson.title}</span>
+              <li
+                key={String(lesson.id)}
+                className="flex items-center gap-3 rounded-xl bg-[#f7f9fc] px-3 py-2.5 text-sm text-[#6b7785]"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#8b97a6] shadow-[0_0_0_1px_rgba(15,23,42,0.05)]">
+                  <LessonIcon type={lesson.content_type} locked />
+                </span>
+                <span className="min-w-0 flex-1 leading-snug">{lesson.title}</span>
               </li>
             ))}
             {lockedQuizzes.map((quiz) => (
-              <li key={String(quiz.id)} className="flex items-start gap-3 text-sm leading-relaxed text-[#6b7785]">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
-                <span>{t("course.quizLabel").replace("{title}", quiz.title)}</span>
+              <li
+                key={String(quiz.id)}
+                className="flex items-center gap-3 rounded-xl bg-[#f7f9fc] px-3 py-2.5 text-sm text-[#6b7785]"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#8b97a6] shadow-[0_0_0_1px_rgba(15,23,42,0.05)]">
+                  <LessonIcon type="quiz" locked />
+                </span>
+                <span className="min-w-0 flex-1 leading-snug">
+                  {t("course.quizLabel").replace("{title}", quiz.title)}
+                </span>
               </li>
             ))}
           </ul>

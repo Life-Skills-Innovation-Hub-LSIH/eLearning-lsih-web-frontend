@@ -313,6 +313,10 @@ const dict: Dictionary = {
   "course.readingsCount": { km: "{n} អត្ថបទ", en: "{n} readings" },
   "course.assignmentCount": { km: "{n} កិច្ចការ", en: "{n} assignment" },
   "course.assignmentsCount": { km: "{n} កិច្ចការ", en: "{n} assignments" },
+  "course.unlockPaid": {
+    km: "បើកមេរៀនដោយ {price} សម្រាប់ ១ ខែ",
+    en: "Unlock with {price} for 1 month",
+  },
   "course.showModuleContent": {
     km: "បង្ហាញព័ត៌មានអំពីមាតិកាម៉ូឌុល",
     en: "Show info about module content",

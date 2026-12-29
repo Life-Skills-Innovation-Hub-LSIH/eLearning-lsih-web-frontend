@@ -1,10 +1,3 @@
-import {
-  getStaticCourse,
-  getStaticReviews,
-  getStaticSubjects,
-  paginateStaticCourses,
-  queryStaticCourses,
-} from "@/data/static-catalog";
 import { apiRequest } from "@/shared/api/client";
 import type { EnrollmentProgress } from "@/shared/types";
 
@@ -201,7 +194,16 @@ export async function fetchCatalogCourses(
   search?: string,
   options?: { subjectId?: string | number },
 ): Promise<CatalogCourse[]> {
-  return queryStaticCourses({ search, subjectId: options?.subjectId });
+  const params = new URLSearchParams();
+  if (search?.trim()) params.set("search", search.trim());
+  if (options?.subjectId != null && String(options.subjectId).trim() !== "") {
+    params.set("subject_id", String(options.subjectId));
+  }
+  const query = params.toString() ? `?${params.toString()}` : "";
+  const payload = await apiRequest<{ data?: CatalogCourse[] } | CatalogCourse[]>(
+    `/catalog/courses${query}`,
+  );
+  return unwrapList(payload);
 }
 
 export type CatalogCoursesPage = {
@@ -222,23 +224,52 @@ export async function fetchCatalogCoursesPage(options?: {
   levels?: string[];
   durations?: string[];
 }): Promise<CatalogCoursesPage> {
-  return paginateStaticCourses(options);
+  const params = new URLSearchParams();
+  params.set("paginate", "1");
+  params.set("page", String(options?.page ?? 1));
+  params.set("per_page", String(options?.perPage ?? 15));
+  if (options?.search?.trim()) params.set("search", options.search.trim());
+  if (options?.subjectId != null && String(options.subjectId).trim() !== "") {
+    params.set("subject_id", String(options.subjectId));
+  }
+  for (const level of options?.levels ?? []) params.append("level[]", level);
+  for (const duration of options?.durations ?? []) params.append("duration[]", duration);
+
+  const payload = await apiRequest<{
+    data?: CatalogCourse[];
+    meta?: CatalogCoursesPage["meta"];
+  }>(`/catalog/courses?${params.toString()}`);
+
+  return {
+    data: unwrapList(payload),
+    meta: payload.meta ?? {
+      current_page: options?.page ?? 1,
+      last_page: 1,
+      per_page: options?.perPage ?? 15,
+      total: unwrapList(payload).length,
+    },
+  };
 }
 
 export async function fetchCatalogSubjects(): Promise<CatalogSubject[]> {
-  return getStaticSubjects();
+  const payload = await apiRequest<{ data?: CatalogSubject[] } | CatalogSubject[]>(
+    "/catalog/subjects",
+  );
+  return unwrapList(payload);
 }
 
 export async function fetchCatalogCourse(slugOrId: string): Promise<CatalogCourse> {
-  const course = getStaticCourse(slugOrId);
-  if (!course) {
-    throw new Error("Course not found.");
-  }
-  return course;
+  const payload = await apiRequest<{ data?: CatalogCourse } | CatalogCourse>(
+    `/catalog/courses/${encodeURIComponent(slugOrId)}`,
+  );
+  return unwrapData(payload);
 }
 
 export async function fetchCourseReviews(slugOrId: string): Promise<CourseReview[]> {
-  return getStaticReviews(slugOrId);
+  const payload = await apiRequest<{ data?: CourseReview[] } | CourseReview[]>(
+    `/catalog/courses/${encodeURIComponent(slugOrId)}/reviews`,
+  );
+  return unwrapList(payload);
 }
 
 export async function submitCourseReview(
